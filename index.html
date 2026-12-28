@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>基本能力</title>
+<style>
+  :root{
+    --pink-main:#ff8eb6; --blue-main:#87ceeb;
+    --pink-light:rgba(255,142,182,.15); --blue-light:rgba(135,206,235,.15);
+    --transition:all .3s ease; --font-size-base:16px;
+  }
+  body.light-mode{--bg:#fff0f5;--text:#4a2c3a;--text-dim:#8c6a7a;--card:#fff;--line:#ffd1dc;--shadow:rgba(255,142,182,.15);--toast-bg:#fff5f8;}
+  body.dark-mode{--bg:#2b1821;--text:#fff0f5;--text-dim:#d8b4c4;--card:#3a212c;--line:rgba(255,182,193,.25);--shadow:rgba(0,0,0,.3);--toast-bg:#3a212c;}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html{font-size:var(--font-size-base);transition:font-size .2s;}
+  body{margin:0;padding:14px 12px 40px;min-height:100vh;color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;background:var(--bg);transition:background-color var(--transition),color var(--transition);font-size:1rem;}
+  .wrap{max-width:1000px;margin:0 auto;}
+  .hud{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;}
+  .brand{font-size:1.1rem;font-weight:700;color:var(--pink-main);}
+  .brand i{color:var(--blue-main);font-style:normal;}
+  .stats{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:9px;padding:5px 10px;font-size:.8rem;color:var(--text-dim);box-shadow:0 2px 6px var(--shadow);}
+  .stat b{color:var(--text);font-size:.95rem;margin-left:3px;}
+  .toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap;}
+  .tabs{display:flex;gap:6px;flex-wrap:wrap;flex:1;}
+  .tab{background:var(--pink-light);border:1px solid var(--line);color:var(--text);padding:5px 10px;border-radius:999px;font-size:.75rem;cursor:pointer;transition:var(--transition);font-family:inherit;}
+  .tab.on{background:linear-gradient(135deg,var(--pink-main),var(--blue-main));color:#fff;font-weight:700;border-color:transparent;}
+  .btn{background:var(--card);border:1px solid var(--line);color:var(--text);padding:7px 14px;border-radius:9px;font-size:.85rem;cursor:pointer;font-family:inherit;transition:var(--transition);box-shadow:0 2px 6px var(--shadow);}
+  .btn:hover{background:var(--pink-light);}
+  .btn.primary{background:linear-gradient(135deg,var(--pink-main),var(--blue-main));color:#fff;font-weight:700;border:none;}
+  .font-controls{display:flex;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:9px;padding:2px;box-shadow:0 2px 6px var(--shadow);}
+  .font-btn{background:none;border:none;color:var(--text);padding:4px 8px;font-size:.85rem;cursor:pointer;border-radius:6px;}
+  .font-btn:hover{background:var(--pink-light);}
+  .board{position:relative;display:flex;gap:clamp(20px,8vw,100px);}
+  .col{flex:1;display:flex;flex-direction:column;gap:9px;min-width:0;}
+  .card{padding:12px 10px;border-radius:11px;min-height:58px;display:flex;align-items:center;justify-content:center;text-align:center;background:var(--card);border:1px solid var(--line);box-shadow:0 3px 8px var(--shadow);font-size:.9rem;line-height:1.35;cursor:pointer;user-select:none;transition:background .15s,border-color .15s,transform .15s;word-break:break-word;color:var(--text);}
+  .card:active{transform:scale(.98);}
+  .card.sel{border-color:var(--pink-main);background:var(--pink-light);box-shadow:0 0 0 2px rgba(255,142,182,.3);color:var(--pink-main);font-weight:600;}
+  .card.matched{border-color:var(--blue-main);background:var(--blue-light);color:var(--blue-main);cursor:default;opacity:.8;}
+  .card.wrong{border-color:#f87171;background:rgba(248,113,113,.14);color:#f87171;animation:shake .35s;}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
+  .lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;}
+  .toast{margin-top:16px;padding:11px 13px;border-radius:11px;min-height:48px;display:flex;align-items:center;font-size:.85rem;line-height:1.55;background:var(--toast-bg);border:1px solid var(--line);color:var(--text-dim);transition:.2s;box-shadow:0 4px 10px var(--shadow);}
+  .toast.ok{background:var(--blue-light);border-color:var(--blue-main);color:var(--blue-main);}
+  .toast.bad{background:rgba(248,113,113,.1);border-color:#f87171;color:#f87171;}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:0 4px 14px var(--shadow);}
+  .sub-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;}
+  .sub-tab{background:var(--blue-light);border:1px solid var(--line);color:var(--text);padding:4px 9px;border-radius:999px;font-size:.72rem;cursor:pointer;font-family:inherit;transition:var(--transition);}
+  .sub-tab.on{background:var(--blue-main);color:#fff;border-color:transparent;font-weight:700;}
+  .progress{font-size:.78rem;color:var(--text-dim);margin-bottom:10px;}
+  .question{font-size:.95rem;line-height:1.7;margin-bottom:14px;}
+  .question .stem{font-weight:600;color:var(--text);}
+  .options{display:flex;flex-direction:column;gap:9px;}
+  .opt{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:11px 13px;font-size:.88rem;line-height:1.5;cursor:pointer;transition:var(--transition);text-align:left;font-family:inherit;color:var(--text);}
+  .opt:hover{border-color:var(--pink-main);background:var(--pink-light);}
+  .opt.correct{border-color:var(--blue-main);background:var(--blue-light);color:var(--blue-main);font-weight:600;}
+  .opt.wrong{border-color:#f87171;background:rgba(248,113,113,.12);color:#f87171;}
+  .opt:disabled{cursor:default;}
+  .explain{margin-top:14px;padding:12px 14px;border-radius:10px;background:var(--toast-bg);border:1px solid var(--line);font-size:.85rem;line-height:1.65;display:none;}
+  .explain.show{display:block;animation:fadeIn .25s ease;}
+  .explain .tag{display:inline-block;padding:2px 8px;border-radius:999px;font-size:.72rem;font-weight:700;margin-bottom:6px;}
+  .explain .tag.ok{background:var(--blue-light);color:var(--blue-main);}
+  .explain .tag.bad{background:rgba(248,113,113,.15);color:#f87171;}
+  .explain .trap{margin-top:8px;padding:8px 10px;background:rgba(245,101,101,.1);border-left:3px solid #f56565;border-radius:4px;color:#e53e3e;font-size:.8rem;}
+  body.dark-mode .explain .trap{color:#feb2b2;background:rgba(245,101,101,.2);}
+  .explain .ext{margin-top:8px;padding:8px 10px;background:rgba(56,189,248,.1);border-left:3px solid #38bdf8;border-radius:4px;color:#0284c7;font-size:.8rem;}
+  body.dark-mode .explain .ext{color:#7dd3fc;background:rgba(56,189,248,.2);}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(-5px);}to{opacity:1;transform:translateY(0);}}
+  .bottom-actions{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;}
+  .overlay{position:fixed;inset:0;z-index:50;padding:16px;background:rgba(0,0,0,.4);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;}
+  body.dark-mode .overlay{background:rgba(0,0,0,.7);}
+  .overlay.hide{display:none;}
+  .modal{width:100%;max-width:900px;max-height:90vh;padding:20px;border-radius:16px;background:var(--bg);border:1px solid var(--line);display:flex;flex-direction:column;box-shadow:0 10px 40px rgba(0,0,0,.2);}
+  .modal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;}
+  .modal h2{margin:0;font-size:1.15rem;color:var(--pink-main);}
+  .close-btn{background:none;border:none;color:var(--text-dim);font-size:1.5rem;cursor:pointer;}
+  .scroll-area{flex:1;overflow-y:auto;padding-right:6px;}
+  .scroll-area::-webkit-scrollbar{width:8px;}
+  .scroll-area::-webkit-scrollbar-thumb{background:var(--pink-light);border-radius:4px;}
+  .search-box{display:flex;margin-bottom:12px;}
+  .search-input{flex:1;padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:.9rem;outline:none;}
+  .search-input:focus{border-color:var(--pink-main);}
+  .lib-h1-btn{width:100%;text-align:left;background:var(--pink-light);color:var(--text);border:1px solid var(--line);padding:11px 12px;border-radius:10px;font-size:.95rem;font-weight:700;cursor:pointer;display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;}
+  .lib-h1-btn.active{background:var(--pink-main);color:#fff;border-color:transparent;}
+  .lib-h2-btn{width:100%;text-align:left;background:transparent;color:var(--blue-main);border:none;border-left:4px solid var(--blue-main);padding:8px 12px;margin-top:8px;font-size:.9rem;font-weight:700;cursor:pointer;display:flex;justify-content:space-between;align-items:center;}
+  .lib-content-wrapper{display:none;padding:8px 0;}
+  .lib-content-wrapper.show{display:block;}
+  .kb-card{background:var(--card);border:1px solid var(--line);border-radius:10px;margin-bottom:10px;overflow:hidden;}
+  .kb-summary{padding:11px 14px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;background:linear-gradient(90deg,var(--pink-light),transparent);}
+  .kb-summary b{color:var(--pink-main);font-size:.9rem;}
+  .kb-detail{display:none;padding:0 14px 14px;border-top:1px dashed var(--line);font-size:.84rem;line-height:1.6;}
+  .kb-detail.show{display:block;}
+  .detail-trap{margin-top:8px;padding:8px 10px;background:rgba(245,101,101,.1);border-left:3px solid #f56565;border-radius:4px;color:#e53e3e;font-size:.8rem;}
+  .detail-ext{margin-top:8px;padding:8px 10px;background:rgba(56,189,248,.1);border-left:3px solid #38bdf8;border-radius:4px;color:#0284c7;font-size:.8rem;}
+  .arrow{font-size:.75rem;transition:transform .3s;color:var(--text-dim);}
+  .active .arrow{transform:rotate(180deg);color:#fff;}
+  .no-result{text-align:center;color:var(--text-dim);padding:40px 20px;font-size:.95rem;}
+  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:16px;}
+  .kpi{background:var(--card);border-radius:10px;padding:8px 4px;text-align:center;border:1px solid var(--line);box-shadow:0 2px 5px var(--shadow);}
+  .kpi b{display:block;font-size:1.1rem;color:var(--blue-main);}
+  .kpi span{font-size:.7rem;color:var(--text-dim);}
+  .review-list{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:9px;}
+  .review-item{background:var(--card);border-left:3px solid var(--pink-main);border-radius:8px;padding:10px;font-size:.85rem;line-height:1.5;box-shadow:0 2px 6px var(--shadow);}
+  .review-item b{color:var(--blue-main);display:block;margin-bottom:4px;}
+  .review-item small{color:var(--text-dim);display:block;font-size:.8rem;}
+  .review-item .trap{display:block;font-style:normal;color:#f87171;font-size:.8rem;margin-top:6px;background:rgba(248,113,113,.1);padding:4px 6px;border-radius:4px;}
+  .review-item .ext{display:block;color:#0284c7;font-size:.8rem;margin-top:4px;}
+  .modal-btns{display:flex;gap:8px;margin-top:14px;}
+  @media(max-width:600px){.board{gap:20px;}.card{font-size:.85rem;padding:9px 6px;min-height:54px;}.brand{font-size:.95rem;}.tab{font-size:.7rem;padding:4px 7px;}.panel{padding:13px;}.grid{grid-template-columns:repeat(2,1fr);}}
+</style>
+</head>
+<body class="light-mode">
+<div class="wrap">
+  <div class="hud">
+    <div class="brand">🎓<i>基本能力</i></div>
+    <div class="stats">
+      <div class="stat">得分<b id="score">0</b></div>
+      <div class="stat">连击<b id="combo">0</b></div>
+      <div class="stat">用时<b id="time">0:00</b></div>
+      <div class="font-controls"><button class="font-btn" id="fontMinus">A-</button><button class="font-btn" id="fontPlus">A+</button></div>
+      <button class="btn" id="themeBtn" style="padding:5px 10px;">🌙 夜间</button>
+    </div>
+  </div>
+  <div class="toolbar">
+    <div class="tabs" id="tabs"></div>
+    <div style="display:flex;gap:8px;">
+      <button class="btn primary" id="libBtn">📖 知识大纲</button>
+      <button class="btn" id="restart">换一轮 ⟳</button>
+    </div>
+  </div>
+  <div id="stage"></div>
+</div>
+
+<div class="overlay hide" id="reviewOverlay">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>📋 本轮复盘</h2>
+      <button class="close-btn" onclick="document.getElementById('reviewOverlay').classList.add('hide')">×</button>
+    </div>
+    <div class="grid" id="kpis"></div>
+    <div class="scroll-area"><ul class="review-list" id="review"></ul></div>
+    <div class="modal-btns">
+      <button class="btn" id="homeBtn">返回主页</button>
+      <button class="btn primary" id="nextBtn">再来一轮</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay hide" id="libOverlay">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>📖 基本能力知识大纲</h2>
+      <button class="close-btn" id="libClose">×</button>
+    </div>
+    <div class="search-box"><input class="search-input" id="searchInput" placeholder="搜索知识点，如：绝对引用 / 母版 / 信度 / 充分条件 / 快捷键 / #DIV/0" /></div>
+    <div class="scroll-area" id="libContent"></div>
+  </div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const stage=$('stage'),tabsEl=$('tabs'),scoreEl=$('score'),comboEl=$('combo'),timeEl=$('time'),themeBtn=$('themeBtn'),fontPlus=$('fontPlus'),fontMinus=$('fontMinus'),restartBtn=$('restart'),libBtn=$('libBtn'),libOverlay=$('libOverlay'),libContent=$('libContent'),libClose=$('libClose'),searchInput=$('searchInput'),reviewOverlay=$('reviewOverlay'),kpisEl=$('kpis'),reviewEl=$('review'),nextBtn=$('nextBtn'),homeBtn=$('homeBtn');
+
+/* ================= 信息处理配对题库（全量笔记覆盖 + 扩展） ================= */
+const INFO_DATA = [
+  /* 操作系统 */
+  {t:'os', a:'操作系统基本功能', b:'处理机管理、存储管理、设备管理、文件管理、用户接口', tip:'操作系统功能包括处理机管理、存储管理、设备管理、文件管理、用户接口。', trap:'易混：编译程序属于语言处理程序，不是操作系统功能。', ext:'扩展：处理机管理提高CPU效率；存储管理采用虚拟存储器。'},
+  {t:'os', a:'Windows桌面版', b:'单用户、多任务操作系统', tip:'Windows桌面版是单用户多任务；服务器版是多用户多任务。', trap:'易混：UNIX/Linux是多用户多任务；DOS是单用户单任务。', ext:'扩展：Windows有单机版和服务器版。'},
+  {t:'os', a:'UNIX操作系统', b:'多用户、多任务、分时操作系统', tip:'UNIX是贝尔实验室开发的多用户交互式分时操作系统。', trap:'易混：Linux自由开放，UNIX商业。', ext:'扩展：网络服务器大多安装UNIX。'},
+  {t:'os', a:'Linux操作系统', b:'多用户、多任务、自由软件', tip:'Linux是多用户多任务分时系统，自由软件、源码开放。', trap:'易混：UNIX是商业系统。', ext:'扩展：Red Hat、Ubuntu、红旗、麒麟。'},
+  {t:'os', a:'DOS操作系统', b:'单用户、单任务、命令行界面', tip:'DOS是单用户单任务系统，命令式界面，分内部外部命令。', trap:'易混：Windows是图形界面。', ext:'扩展：内部命令在COMMAND.COM。'},
+  {t:'os', a:'前台任务', b:'活动窗口对应的任务，只能有1个', tip:'前台任务只能有1个，其余为后台任务。', trap:'易混：后台任务可多个。', ext:'扩展：时间片轮转和优先级调度。'},
+  {t:'os', a:'虚拟存储器', b:'物理内存+硬盘虚拟内存', tip:'虚拟存储器=物理内存+硬盘虚拟内存，扩充存储。', trap:'易混：大小受外存和CPU地址范围限制。', ext:'扩展：pagefile.sys。'},
+  {t:'os', a:'LRU算法', b:'最近最少使用页面调度算法', tip:'LRU每次调换找到最近最少使用的页面调出内存。', trap:'易混：不是简单“最久未用”。', ext:'扩展：还有FIFO、OPT。'},
+
+  /* 操作系统应用 */
+  {t:'os_app', a:'Ctrl+C / Ctrl+V', b:'复制 / 粘贴', tip:'Ctrl+C复制，Ctrl+V粘贴，Ctrl+X剪切。', trap:'易混：Ctrl+Z撤销，Ctrl+Y恢复。', ext:'扩展：Ctrl+A全选，Ctrl+S保存，Ctrl+N新建，Ctrl+O打开。'},
+  {t:'os_app', a:'Ctrl+Z / Ctrl+Y', b:'撤销 / 恢复', tip:'Ctrl+Z撤销，Ctrl+Y恢复。', trap:'易混：Ctrl+X是剪切。', ext:'扩展：可多次撤销。'},
+  {t:'os_app', a:'剪贴板', b:'内存中临时存放复制/剪切内容的区域', tip:'剪贴板是内存临时存储区，用于程序间传递数据。', trap:'易混：关机消失，非永久。', ext:'扩展：Office剪贴板可存多项。'},
+  {t:'os_app', a:'回收站', b:'暂存被删除文件的区域', tip:'回收站暂存从硬盘删除的文件，可还原或清空。', trap:'易混：U盘删除不进回收站；Shift+Delete永久删除。', ext:'扩展：占硬盘空间。'},
+  {t:'os_app', a:'任务栏', b:'显示运行程序、切换窗口', tip:'任务栏显示运行程序、切换窗口、查看通知等。', trap:'易混：不是桌面图标区域。', ext:'扩展：可自动隐藏、锁定。'},
+  {t:'os_app', a:'文件命名规则', b:'主文件名.扩展名，不能含 \\ / : * ? " < > |', tip:'主文件名不可省略，扩展名可省略；不能含 \\ / : * ? " < > |；不区分大小写；最多255字符。', trap:'易混：CON、PRN等保留名不能用作文件名。', ext:'扩展：Windows文件名可用空格。'},
+  {t:'os_app', a:'Windows特殊标记', b:'CON、PRN等保留名', tip:'CON、PRN等是系统保留关键字，不能用作文件名。', trap:'易混：不是普通文件名。', ext:'扩展：还有AUX、NUL、COM1-COM9、LPT1-LPT9。'},
+  {t:'os_app', a:'Ctrl+空格+N', b:'最小化窗口', tip:'Ctrl+空格+N最小化窗口。', trap:'易混：Ctrl+N新建文档。', ext:'扩展：Alt+F4关闭窗口。'},
+  {t:'os_app', a:'Ctrl+Shift+Esc', b:'打开任务管理器', tip:'Ctrl+Shift+Esc直接打开任务管理器。', trap:'易混：Ctrl+Alt+Del也可打开安全选项。', ext:'扩展：任务管理器结束进程。'},
+  {t:'os_app', a:'Delete vs Backspace', b:'删除选中单元格内容 vs 删除单元格', tip:'选中单元格按Delete只删除内容保留单元格；按Backspace删除单元格。', trap:'易混：两者效果不同。', ext:'扩展：Delete仅清除内容。'},
+
+  /* 计算机网络 */
+  {t:'network', a:'计算机网络功能', b:'数据通信、资源共享、分布式处理', tip:'主要功能：数据通信、资源共享、分布式处理、提高可靠性。', trap:'易混：资源共享是核心，不是唯一。', ext:'扩展：计算机技术与通信技术结合。'},
+  {t:'network', a:'计算机网络发展历程', b:'面向终端→计算机互联→网络互联→高速网络', tip:'发展四阶段：面向终端、计算机-计算机网络、开放式标准化网络、因特网广泛应用。', trap:'易混：逐步演进。', ext:'扩展：ARPANET早期重要网络。'},
+  {t:'network', a:'LAN', b:'局域网', tip:'LAN是局域网，覆盖范围小。', trap:'易混：WAN广域网，MAN城域网。', ext:'扩展：按距离分LAN/WAN/MAN。'},
+  {t:'network', a:'WAN', b:'广域网', tip:'WAN是广域网，覆盖范围大。', trap:'易混：LAN局域网，MAN城域网。', ext:'扩展：因特网最大广域网。'},
+  {t:'network', a:'MAN', b:'城域网', tip:'MAN是城域网，覆盖一个城市。', trap:'易混：LAN局域网、WAN广域网。', ext:'扩展：按距离分类常考。'},
+  {t:'network', a:'IP地址', b:'标识网络中的主机，32位二进制', tip:'IP地址32位二进制，点分十进制，4字节，每字节0-255。', trap:'易混：IP不是物理地址，MAC才是。', ext:'扩展：由NET-ID和HOST-ID组成。'},
+  {t:'network', a:'A类IP地址', b:'第一段小于127', tip:'A类IP第一段小于127，掩码255.0.0.0。', trap:'易混：B类128-191，C类192-223。', ext:'扩展：判断类型看第一段。'},
+  {t:'network', a:'C类IP地址', b:'第一段192-223，掩码255.255.255.0', tip:'C类IP第一段≥192，掩码255.255.255.0。', trap:'易混：A类<127，B类128-191。', ext:'扩展：C类常用于小型网络。'},
+  {t:'network', a:'TCP/IP协议', b:'传输控制/网络互连协议', tip:'TCP/IP是互联网核心协议，核心为IP协议。', trap:'易混：不是单一协议，是一组协议。', ext:'扩展：传输层TCP/UDP；网络层IP/ARP/RARP。'},
+  {t:'network', a:'DNS', b:'域名系统', tip:'DNS是域名系统，将域名解析为IP地址。', trap:'易混：DNS不是IP地址本身。', ext:'扩展：域名便于记忆，IP用于寻址。'},
+  {t:'network', a:'路由器', b:'连接异构网络的关键设备', tip:'路由器连接异构网络，作用是存储转发和路由选择。', trap:'易混：集线器HUB是共享带宽设备。', ext:'扩展：路由器是网络层设备。'},
+
+  /* 信息安全 */
+  {t:'security', a:'信息安全三要素', b:'保密性、完整性、可用性', tip:'信息安全基本目标：保密性、完整性、可用性。', trap:'易混：不是速度性、开放性。', ext:'扩展：还包括可控性、不可否认性。'},
+  {t:'security', a:'计算机病毒', b:'具有自我复制能力的破坏性程序', tip:'计算机病毒能自我复制、破坏计算机功能或数据的程序代码。', trap:'易混：病毒是人为编制，不是自然产生。', ext:'扩展：传染性、潜伏性、破坏性、隐蔽性、不可预见性。'},
+  {t:'security', a:'防病毒措施', b:'安装杀毒软件并定期更新', tip:'安装杀毒软件、更新病毒库、不随意打开陌生附件、开启防火墙。', trap:'易混：杀毒软件检测能力滞后，不能100%可靠。', ext:'扩展：不点陌生链接，可能下载木马。'},
+  {t:'security', a:'防火墙', b:'隔离内部网与外部网的安全设备', tip:'防火墙隔离子网与因特网其余部分，对通信扫描检查。', trap:'易混：防火墙不是杀毒软件。', ext:'扩展：软硬件设备，维护网络安全。'},
+  {t:'security', a:'数据加密', b:'对称加密与非对称加密', tip:'对称加密速度快适合大批量数据，非对称加密安全性高适合核心机密数据。', trap:'易混：对称加密密钥管理分发困难；非对称加密速度慢。', ext:'扩展：非对称加密可防否认和窃听。'},
+  {t:'security', a:'身份鉴别', b:'证实身份与声称身份是否相符', tip:'身份鉴别证实真实身份与声称身份是否相符，防止欺诈和假冒。', trap:'易混：身份鉴别是访问控制基础。', ext:'扩展：口令、令牌、生理特征。'},
+  {t:'security', a:'访问控制', b:'对信息资源进行授权管理', tip:'访问控制通过授权管理实施安全措施，规定操作权限。', trap:'易混：身份鉴别是基础。', ext:'扩展：根据身份授权访问。'},
+
+  /* Word */
+  {t:'word', a:'Word工作窗口', b:'标题栏、功能区、文档编辑区、状态栏', tip:'Word工作窗口包括标题栏、功能区、文档编辑区、状态栏。', trap:'易混：功能区由选项卡和组组成。', ext:'扩展：状态栏显示页数、字数、视图方式。'},
+  {t:'word', a:'“开始”选项卡', b:'字体、段落、样式、编辑', tip:'“开始”选项卡包含字体、段落、样式、编辑等最常用功能。', trap:'易混：页眉页脚在“插入”，页面设置在“页面布局”。', ext:'扩展：默认打开选项卡。'},
+  {t:'word', a:'“插入”选项卡', b:'页眉页脚、页码、表格、图片、文本框', tip:'“插入”选项卡包含页眉页脚、页码、表格、图片、文本框、符号等。', trap:'易混：页面边距、纸张方向在“页面布局”。', ext:'扩展：页码属于页眉页脚工具。'},
+  {t:'word', a:'“页面布局”选项卡', b:'页边距、纸张方向、分栏、稿纸', tip:'“页面布局”选项卡包含页边距、纸张方向、纸张大小、分栏、稿纸设置。', trap:'易混：页眉页脚在“插入”。', ext:'扩展：分栏可设置栏数、栏宽、分隔线。'},
+  {t:'word', a:'“引用”选项卡', b:'目录、脚注、尾注、引文', tip:'“引用”选项卡包含目录、脚注、尾注、引文、题注。', trap:'易混：页眉页脚不在引用。', ext:'扩展：目录自动生成。'},
+  {t:'word', a:'“邮件”选项卡', b:'邮件合并、信封、标签', tip:'“邮件”选项卡用于邮件合并、创建信封和标签。', trap:'易混：邮件合并批量生成文档。', ext:'扩展：可结合Excel数据源。'},
+  {t:'word', a:'“审阅”选项卡', b:'拼写检查、批注、修订、比较', tip:'“审阅”选项卡包含拼写和语法检查、批注、修订、比较、保护。', trap:'易混：拼写检查在审阅。', ext:'扩展：修订记录修改痕迹。'},
+  {t:'word', a:'“视图”选项卡', b:'页面视图、阅读版式、大纲视图、草稿', tip:'“视图”选项卡包含页面视图、阅读版式视图、Web版式视图、大纲视图、草稿视图。', trap:'易混：页面视图默认视图。', ext:'扩展：大纲视图查看标题层级。'},
+  {t:'word', a:'页面视图', b:'默认视图，所见即所得，接近打印效果', tip:'页面视图是打开文档默认视图，具有全面编辑功能，能看到分栏、页眉页脚、页边距，接近打印效果。', trap:'易混：草稿视图不显示页眉页脚和图片。', ext:'扩展：打印效果最接近。'},
+  {t:'word', a:'大纲视图', b:'显示标题层级结构', tip:'大纲视图显示文档标题层级结构，可折叠展开。', trap:'易混：页面视图用于排版编辑。', ext:'扩展：长文档组织常用。'},
+  {t:'word', a:'草稿视图', b:'最节省资源，不显示页眉页脚', tip:'草稿视图仅显示标题和正文，隐藏页边距、分栏、页眉页脚、图片等，最省资源。', trap:'易混：页面视图显示完整排版。', ext:'扩展：快速录入常用。'},
+  {t:'word', a:'Web版式视图', b:'像网页一样不分页', tip:'Web版式视图像网页一样显示，不分页，适合浏览。', trap:'易混：页面视图分页显示。', ext:'扩展：网页浏览常用。'},
+  {t:'word', a:'阅读版式视图', b:'增强阅读性，分屏显示', tip:'阅读版式视图增强阅读性，分屏显示，字体大小不影响文件字体。', trap:'易混：页面视图用于编辑。', ext:'扩展：阅读视图不改变原文件。'},
+  {t:'word', a:'格式刷', b:'复制文本格式', tip:'格式刷复制文本格式，单击刷一次，双击连续刷。', trap:'易混：格式刷不复制文字内容。', ext:'扩展：Ctrl+Shift+C/V复制粘贴格式。'},
+  {t:'word', a:'查找和替换', b:'批量查找或替换文本', tip:'“替换”批量替换文本，查找只能定位。', trap:'易混：查找不能批量替换。', ext:'扩展：替换可使用通配符。'},
+  {t:'word', a:'页眉页脚', b:'插入选项卡设置', tip:'页眉页脚和页码在“插入”选项卡设置。', trap:'易混：页面布局设置页边距、纸张方向。', ext:'扩展：可设置奇偶页不同。'},
+  {t:'word', a:'图文混排', b:'文字环绕方式', tip:'图文混排设置图片文字环绕方式，如嵌入型、四周型、紧密型、衬于文字下方。', trap:'易混：衬于文字下方图片在文字下面。', ext:'扩展：环绕方式影响排版。'},
+  {t:'word', a:'文本框', b:'插入可移动的文本容器', tip:'文本框是插入的可移动、可调整大小的文本容器，用于灵活排版。', trap:'易混：文本框不是图片。', ext:'扩展：可设置边框底纹，可链接文字流动。'},
+  {t:'word', a:'表格制作', b:'插入表格，可调整行高列宽', tip:'Word可插入表格，设置行高列宽、合并单元格、边框底纹。', trap:'易混：表格可转文本，文本可转表格。', ext:'扩展：标题行可重复。'},
+  {t:'word', a:'拼写与语法检查', b:'审阅选项卡', tip:'拼写和语法检查在“审阅”选项卡中。', trap:'易混：自动更正在审阅或文件选项。', ext:'扩展：拼写红色波浪线，语法绿色波浪线。'},
+  {t:'word', a:'自动更正', b:'自动修改输入错误', tip:'自动更正可自动修改常见输入错误，如teh改为the。', trap:'易混：自动更正不是拼写检查。', ext:'扩展：文件-选项设置自动更正。'},
+  {t:'word', a:'撤销与恢复', b:'Ctrl+Z / Ctrl+Y', tip:'Ctrl+Z撤销，Ctrl+Y恢复。', trap:'易混：Ctrl+X剪切。', ext:'扩展：多次撤销。'},
+  {t:'word', a:'取消超链接', b:'Ctrl+Shift+F9', tip:'取消文档超链接快捷键Ctrl+Shift+F9。', trap:'易混：Ctrl+Shift+F9是取消超链接，不是格式刷。', ext:'扩展：右键也可取消超链接。'},
+  {t:'word', a:'分栏', b:'最多可分11栏', tip:'Word分栏最多可分11栏。', trap:'易混：分栏在页面布局设置。', ext:'扩展：分栏可设置栏数、栏宽、分隔线。'},
+  {t:'word', a:'脚注', b:'文章页面最底，注释引用', tip:'脚注位于文章页面最底部，用于注释引用。', trap:'易混：尾注在文本补充说明。', ext:'扩展：引用选项卡插入脚注。'},
+  {t:'word', a:'尾注', b:'文本补充说明', tip:'尾注位于文档结尾，用于文本补充说明。', trap:'易混：脚注在页面底部。', ext:'扩展：引用选项卡插入尾注。'},
+  {t:'word', a:'批注', b:'在右侧显示批注', tip:'批注在文档右侧显示，用于审阅意见。', trap:'易混：批注不是正文内容。', ext:'扩展：审阅选项卡插入批注。'},
+  {t:'word', a:'Word模板文件后缀', b:'dotx', tip:'Word模板文件后缀为dotx。', trap:'易混：docx是普通文档后缀。', ext:'扩展：模板可提高文档创建效率。'},
+  {t:'word', a:'Ctrl+G', b:'定位选项卡', tip:'Ctrl+G打开“查找和替换”对话框中的“定位”选项卡。', trap:'易混：Ctrl+H是替换。', ext:'扩展：Ctrl+F是查找。'},
+  {t:'word', a:'Ctrl+H', b:'替换选项卡', tip:'Ctrl+H打开“查找和替换”对话框中的“替换”选项卡。', trap:'易混：Ctrl+G定位。', ext:'扩展：Ctrl+F查找。'},
+  {t:'word', a:'F4', b:'重复上一操作', tip:'F4键重复上一操作。', trap:'易混：不是刷新。', ext:'扩展：Word中F4常用于重复格式操作。'},
+
+  /* Excel */
+  {t:'excel', a:'工作簿与工作表', b:'工作簿包含工作表，工作表由单元格组成', tip:'一个工作簿可包含多个工作表，工作表由单元格组成。', trap:'易混：不要颠倒包含关系。', ext:'扩展：默认3个工作表。'},
+  {t:'excel', a:'文本型数据', b:'左对齐，不参与计算', tip:'文本型数据默认左对齐，不参与数值计算。', trap:'易混：数值型右对齐。', ext:'扩展：长数字需设文本格式。'},
+  {t:'excel', a:'数值型数据', b:'右对齐，可参与计算', tip:'数值型数据默认右对齐，可参与算术运算。', trap:'易混：文本型左对齐。', ext:'扩展：可设小数位、千位分隔符。'},
+  {t:'excel', a:'日期和时间数据', b:'可参与日期计算', tip:'日期和时间型数据可参与计算，如计算天数差。', trap:'易混：日期格式取决于系统区域设置。', ext:'扩展：Excel日期以序列号存储。'},
+  {t:'excel', a:'输入分数', b:'0+空格+分数，或先输1/', tip:'输入分数可在数据前加0和空格；或先输入1/再改格式；或先输单引号再输1/5。', trap:'易混：直接输1/5可能被识别为日期。', ext:'扩展：分数输入是Excel常考操作。'},
+  {t:'excel', a:'输入身份证号', b:'先设文本格式或加单引号', tip:'输入长数字如身份证号，应先设文本格式或在数字前加单引号。', trap:'易混：直接输入可能变为科学计数法。', ext:'扩展：文本格式左对齐。'},
+  {t:'excel', a:'自动填充序列', b:'输入前两个数选中拖动', tip:'输入前两个数并选中，拖动填充柄识别等差序列。', trap:'易混：只输入1直接拖动可能复制1。', ext:'扩展：Ctrl拖动切换复制/序列。'},
+  {t:'excel', a:'插入/删除行列', b:'右键插入或删除', tip:'可插入删除行列单元格，调整行高列宽。', trap:'易混：删除单元格弹出方向选择。', ext:'扩展：隐藏行列不删除数据。'},
+  {t:'excel', a:'行高列宽调整', b:'拖动边界或右键设置', tip:'可拖动边界调整行高列宽，或右键设置数值。', trap:'易混：不影响数据内容。', ext:'扩展：可自动调整。'},
+  {t:'excel', a:'相对引用', b:'A1，复制公式时地址变化', tip:'相对引用如A1，复制公式到新位置时地址相应改变。', trap:'易混：$A$1绝对引用。', ext:'扩展：默认引用方式。'},
+  {t:'excel', a:'绝对引用', b:'$A$1，复制公式时地址不变', tip:'绝对引用如$A$1，行列前都有$，复制时不变。', trap:'易混：A1相对引用，$A1/A$1混合引用。', ext:'扩展：F4切换。'},
+  {t:'excel', a:'混合引用', b:'$A1或A$1，部分变部分不变', tip:'混合引用如$A1或A$1，复制时带$不变，不带$改变。', trap:'易混：$A$1绝对引用，A1相对引用。', ext:'扩展：F4切换。'},
+  {t:'excel', a:'SUM', b:'求和', tip:'SUM求和，如=SUM(A1:A5)。', trap:'易混：AVERAGE平均，MAX最大，COUNT计数。', ext:'扩展：还有MIN、IF、COUNTIF、VLOOKUP。'},
+  {t:'excel', a:'AVERAGE', b:'求平均值', tip:'AVERAGE求区域平均值。', trap:'易混：SUM求和。', ext:'扩展：AVERAGEIF按条件平均。'},
+  {t:'excel', a:'COUNT', b:'统计数值单元格个数', tip:'COUNT统计数值单元格个数。', trap:'易混：COUNTA统计非空单元格个数。', ext:'扩展：COUNTIF按条件计数。'},
+  {t:'excel', a:'COUNTA', b:'统计非空单元格个数', tip:'COUNTA统计非空单元格个数，文字、数值、空格都算。', trap:'易混：COUNT只统计数值。', ext:'扩展：COUNTBLANK统计空白。'},
+  {t:'excel', a:'COUNTIF', b:'按条件计数', tip:'COUNTIF按条件统计个数，如=COUNTIF(A1:A10,">=60")。', trap:'易混：COUNT不按条件。', ext:'扩展：COUNTIFS多条件计数。'},
+  {t:'excel', a:'COUNTIFS', b:'多条件计数', tip:'COUNTIFS统计满足多个条件的单元格个数。', trap:'易混：COUNTIF是单条件。', ext:'扩展：多条件计数。'},
+  {t:'excel', a:'MODE', b:'求众数', tip:'MODE求一组数据中的众数。', trap:'易混：MEDIAN求中位数。', ext:'扩展：众数是出现次数最多的数。'},
+  {t:'excel', a:'VAR', b:'求方差', tip:'VAR求方差。', trap:'易混：STDEVP求标准差。', ext:'扩展：方差反映离散程度。'},
+  {t:'excel', a:'STDEVP', b:'标准差', tip:'STDEVP求标准差。', trap:'易混：VAR求方差。', ext:'扩展：标准差是方差开方。'},
+  {t:'excel', a:'RANK', b:'排名函数', tip:'RANK排名函数，如=RANK(A1,A1:A10)。', trap:'易混：不是排序。', ext:'扩展：RANK.EQ也用于排名。'},
+  {t:'excel', a:'Alt+↓', b:'制作下拉列表', tip:'Alt+↓制作下拉列表。', trap:'易混：不是筛选。', ext:'扩展：数据验证也可做下拉列表。'},
+  {t:'excel', a:'Alt+F1', b:'生成柱形图', tip:'Alt+F1快速生成柱形图。', trap:'易混：不是插入图表。', ext:'扩展：F11生成图表工作表。'},
+  {t:'excel', a:'Alt+D+P', b:'创建数据透视表', tip:'Alt+D+P创建数据透视表。', trap:'易混：不是普通表格。', ext:'扩展：数据透视表快速汇总。'},
+  {t:'excel', a:'Alt+Enter', b:'光标仍在单元格内换行', tip:'Alt+Enter在单元格内换行，光标仍在单元格内。', trap:'易混：Enter是确认输入。', ext:'扩展：单元格内换行。'},
+  {t:'excel', a:'Ctrl+Shift+;', b:'输入当前时间', tip:'Ctrl+Shift+;输入当前时间。', trap:'易混：Ctrl+;输入当前日期。', ext:'扩展：日期时间快捷键。'},
+  {t:'excel', a:'Ctrl+;', b:'输入当前日期', tip:'Ctrl+;输入当前日期。', trap:'易混：Ctrl+Shift+;输入时间。', ext:'扩展：日期时间快捷键。'},
+  {t:'excel', a:'分类汇总前先排序', b:'必须对分类字段排序', tip:'Excel分类汇总前必须对分类字段排序。', trap:'易混：不排序分类汇总结果混乱。', ext:'扩展：分类汇总在数据选项卡。'},
+  {t:'excel', a:'筛选', b:'按条件显示满足条件的行', tip:'筛选按条件显示满足条件的行，隐藏不符合行。', trap:'易混：排序只改顺序，不隐藏行。', ext:'扩展：高级筛选复杂条件。'},
+  {t:'excel', a:'插入表格', b:'自动套用样式并启用筛选', tip:'插入表格自动套用样式并启用筛选，具有结构化引用。', trap:'易混：表格不是普通区域。', ext:'扩展：可转为普通区域。'},
+  {t:'excel', a:'VLOOKUP', b:'按列查找数据', tip:'VLOOKUP按列查找数据，查找区域首列需包含查找值。', trap:'易混：HLOOKUP按行查找。', ext:'扩展：常用于数据匹配。'},
+  {t:'excel', a:'数据透视表', b:'快速汇总分析大量数据', tip:'数据透视表快速汇总分析大量数据，动态调整字段。', trap:'易混：分类汇总需先排序。', ext:'扩展：高级分析工具。'},
+  {t:'excel', a:'#DIV/0!', b:'除数为0', tip:'#DIV/0!表示除数为0。', trap:'易混：不是引用无效。', ext:'扩展：避免除数为0。'},
+  {t:'excel', a:'#####', b:'列宽不够/日期为负', tip:'#####表示列宽不够或日期为负。', trap:'易混：不是数据类型错误。', ext:'扩展：调整列宽即可。'},
+  {t:'excel', a:'#N/A', b:'找不到匹配值', tip:'#N/A表示找不到匹配值。', trap:'易混：不是引用无效。', ext:'扩展：VLOOKUP常见错误。'},
+  {t:'excel', a:'#VALUE!', b:'数据类型错误', tip:'#VALUE!表示数据类型错误。', trap:'易混：不是除数为0。', ext:'扩展：检查参数类型。'},
+  {t:'excel', a:'#REF!', b:'引用无效', tip:'#REF!表示引用无效。', trap:'易混：不是名称错误。', ext:'扩展：单元格被删除。'},
+  {t:'excel', a:'#NAME?', b:'名称/函数无法识别', tip:'#NAME?表示名称或函数无法识别。', trap:'易混：不是数据类型错误。', ext:'扩展：检查函数名拼写。'},
+  {t:'excel', a:'清除 vs 删除', b:'清除内容单元格不动，删除整格移位', tip:'清除只删除内容、单元格本身不动；删除是整行/列或单元格位置移动。', trap:'易混：清除≠删除。', ext:'扩展：清除分清除内容、格式、批注等。'},
+  {t:'excel', a:'编辑选项卡功能', b:'删除、清除、单元格位置移动', tip:'Excel编辑选项卡包括删除、清除、单元格位置移动等。', trap:'易混：格式选项卡美化外观。', ext:'扩展：编辑选项卡在开始选项卡组内。'},
+  {t:'excel', a:'视图选项卡功能', b:'冻结窗格、显示隐藏工具栏、分页预览、全屏显示', tip:'Excel视图选项卡包括冻结窗格、显示隐藏工具栏、分页预览、全屏显示。', trap:'易混：插入选项卡插入行列图表。', ext:'扩展：视图控制显示。'},
+  {t:'excel', a:'插入选项卡功能', b:'行列、图表、单元格、图片、函数、批注', tip:'Excel插入选项卡包括行列、图表、单元格、图片、函数、批注等。', trap:'易混：格式选项卡美化外观。', ext:'扩展：插入元素。'},
+  {t:'excel', a:'格式选项卡功能', b:'字体、对齐、数字格式、边框、底纹、行高、列宽、自动套用格式', tip:'Excel格式选项卡包括字体、对齐、数字格式、边框、底纹、行高、列宽、自动套用格式，用于美化单元格外观。', trap:'易混：编辑选项卡删除清除。', ext:'扩展：格式控制外观。'},
+  {t:'excel', a:'数据选项卡功能', b:'排序、筛选、分类汇总、有效性、合并计算、数据透视表', tip:'Excel数据选项卡包括排序、筛选、分类汇总、有效性、合并计算、数据透视表。', trap:'易混：视图选项卡控制显示。', ext:'扩展：数据处理。'},
+
+  /* PPT */
+  {t:'ppt', a:'普通视图', b:'编辑单张幻灯片，含大纲/备注/幻灯片窗格', tip:'普通视图默认视图，集中大纲、备注、幻灯片窗格，可编辑文本图片。', trap:'易混：浏览视图用于排序。', ext:'扩展：主要编辑视图。'},
+  {t:'ppt', a:'幻灯片浏览视图', b:'缩略图显示，可排序不能编辑内容', tip:'浏览视图以缩略图显示所有幻灯片，可选择插入复制移动删除和调整顺序，不能编辑内容。', trap:'易混：普通视图编辑内容。', ext:'扩展：整体调整结构。'},
+  {t:'ppt', a:'备注页视图', b:'添加与幻灯片相关的说明', tip:'备注页视图用于添加备注，放映时默认不显示。', trap:'易混：备注页视图不是幻灯片内容编辑视图。', ext:'扩展：备注可打印为演讲者备注。'},
+  {t:'ppt', a:'阅读视图', b:'以窗口方式放映，非全屏', tip:'阅读视图以窗口方式放映，非全屏，方便查看。', trap:'易混：幻灯片放映视图全屏。', ext:'扩展：个人查看。'},
+  {t:'ppt', a:'幻灯片放映视图', b:'全屏放映演示文稿', tip:'幻灯片放映视图全屏放映，是最终展示效果。', trap:'易混：阅读视图窗口方式。', ext:'扩展：F5从头放映，Shift+F5从当前放映。'},
+  {t:'ppt', a:'幻灯片母版', b:'统一控制版式、字体、占位符位置', tip:'母版用于全局设置，可改标题正文页脚字体、占位符位置、项目符号样式，使更改应用到所有幻灯片。', trap:'易混：母版不是模板。', ext:'扩展：视图-幻灯片母版。'},
+  {t:'ppt', a:'占位符', b:'幻灯片中预设的文本/对象容器', tip:'占位符是幻灯片预设容器，放置标题、正文、图片、图表等。', trap:'易混：占位符不是普通文本框。', ext:'扩展：母版占位符位置决定版式。'},
+  {t:'ppt', a:'超链接', b:'链接到幻灯片、文件、网页', tip:'超链接可链接到本文档幻灯片、其他文件或网页，实现跳转。', trap:'易混：超链接不是动画。', ext:'扩展：插入-超链接。'},
+  {t:'ppt', a:'动画效果', b:'幻灯片内部对象的动态效果', tip:'动画效果是幻灯片内部对象的动态效果，如进入、强调、退出、路径动画。', trap:'易混：切换效果是幻灯片之间。', ext:'扩展：动画选项卡设置。'},
+  {t:'ppt', a:'切换效果', b:'幻灯片之间的过渡效果', tip:'切换效果是幻灯片之间过渡效果，在切换选项卡设置。', trap:'易混：动画是内部对象。', ext:'扩展：切换可设持续时间和声音。'},
+  {t:'ppt', a:'放映时间', b:'排练计时或手动换片', tip:'放映时间可设手动换片或排练计时自动换片。', trap:'易混：排练计时记录每张时间。', ext:'扩展：幻灯片放映-排练计时。'},
+  {t:'ppt', a:'放映演示文稿', b:'F5从头放映，Shift+F5从当前放映', tip:'F5从头放映，Shift+F5从当前幻灯片放映。', trap:'易混：Esc退出放映。', ext:'扩展：放映可使用画笔、黑屏。'},
+  {t:'ppt', a:'功能区', b:'选项卡和组组成', tip:'PPT功能区由选项卡和组组成，如开始、插入、设计、切换、动画、幻灯片放映、视图。', trap:'易混：不同选项卡对应不同功能组。', ext:'扩展：可自定义快速访问工具栏。'},
+  {t:'ppt', a:'创建演示文稿', b:'默认空白演示文稿，也可从模板新建', tip:'默认新建空白演示文稿，也可从模板新建。', trap:'易混：模板不是母版。', ext:'扩展：设计选项卡选择主题变体。'},
+  {t:'ppt', a:'PPT扩展名', b:'pptx（2007+）', tip:'PPT2007以上扩展名pptx；PPT2003扩展名ppt。', trap:'易混：pps是放映文件。', ext:'扩展：扩展名区分版本。'},
+  {t:'ppt', a:'PPT模板扩展名', b:'potx', tip:'PPT模板扩展名potx；PPT2003是pot。', trap:'易混：pptx是普通演示文稿。', ext:'扩展：模板提高效率。'},
+  {t:'ppt', a:'PPT放映文件扩展名', b:'ppsx', tip:'PPT放映文件扩展名ppsx；PPT2003是pps。', trap:'易混：pptx是普通文件。', ext:'扩展：双击直接放映。'},
+  {t:'ppt', a:'新建PPT文件', b:'新建整个文件，新建单张幻灯片是插入', tip:'新建PPT文件是新建整个文件；新建单张幻灯片是插入。', trap:'易混：不要混淆。', ext:'扩展：Ctrl+N新建整个文件。'},
+  {t:'ppt', a:'插入选项卡功能', b:'页眉页脚、新建幻灯片、图、声、视', tip:'PPT插入选项卡包括页眉页脚、新建幻灯片、图、声、视。', trap:'易混：格式选项卡美化。', ext:'扩展：插入元素。'},
+  {t:'ppt', a:'格式选项卡功能', b:'美化幻灯片：版式、设计、背景、字体、段落', tip:'PPT格式选项卡用于美化幻灯片，包括幻灯片版式、幻灯片设计（应用模板、主题模板）、背景、字体、段落。', trap:'易混：插入选项卡插入元素。', ext:'扩展：格式控制外观。'},
+  {t:'ppt', a:'幻灯片放映选项卡', b:'自定义动画（页内元素动）、幻灯片切换（页面之间切换动）', tip:'幻灯片放映选项卡包括自定义动画（页内元素动）和幻灯片切换（页面之间切换动）。', trap:'易混：自定义动画是页内元素，切换是页面之间。', ext:'扩展：放映设置。'},
+  {t:'ppt', a:'普通视图（笔记）', b:'默认视图', tip:'普通视图是默认视图。', trap:'易混：浏览视图排序。', ext:'扩展：编辑视图。'},
+  {t:'ppt', a:'大纲视图（笔记）', b:'查看和编辑文本', tip:'大纲视图查看和编辑文本。', trap:'易混：普通视图编辑单张。', ext:'扩展：大纲适合文本结构。'},
+  {t:'ppt', a:'幻灯片浏览视图（笔记）', b:'全部幻灯片缩略图', tip:'幻灯片浏览视图显示全部幻灯片缩略图。', trap:'易混：不能编辑内容。', ext:'扩展：排序。'},
+  {t:'ppt', a:'阅读视图（笔记）', b:'预览效果', tip:'阅读视图预览效果。', trap:'易混：放映视图上课模式。', ext:'扩展：窗口方式。'},
+  {t:'ppt', a:'放映视图（笔记）', b:'上课模式', tip:'放映视图是上课模式。', trap:'易混：阅读视图预览。', ext:'扩展：全屏放映。'},
+  {t:'ppt', a:'三种放映方式', b:'演讲者放映、观众自行浏览、在展台浏览', tip:'三种放映方式：演讲者放映、观众自行浏览、在展台浏览。', trap:'易混：不是两种。', ext:'扩展：幻灯片放映-设置放映方式。'},
+  {t:'ppt', a:'F4（PPT）', b:'重复上一动作', tip:'PPT中F4重复上一动作。', trap:'易混：不是刷新。', ext:'扩展：Word中F4也重复上一操作。'},
+  {t:'ppt', a:'Ctrl+M', b:'添加新幻灯片', tip:'Ctrl+M添加新幻灯片。', trap:'易混：Ctrl+N新建文件。', ext:'扩展：插入新幻灯片。'},
+  {t:'ppt', a:'F1', b:'弹出PPT帮助窗口', tip:'F1弹出PPT帮助窗口。', trap:'易混：F5放映。', ext:'扩展：帮助快捷键。'},
+  {t:'ppt', a:'F5', b:'幻灯片从头放映', tip:'F5幻灯片从头放映。', trap:'易混：Shift+F5从当前放映。', ext:'扩展：Esc退出。'},
+  {t:'ppt', a:'F2', b:'在形状中添加文本', tip:'F2在形状中添加文本。', trap:'易混：F4重复操作。', ext:'扩展：编辑文本。'},
+  {t:'ppt', a:'Shift+F5', b:'从当前页放映', tip:'Shift+F5从当前页放映。', trap:'易混：F5从头放映。', ext:'扩展：放映快捷键。'},
+  {t:'ppt', a:'Shift+F3', b:'英文字母大小写切换或英文首字母大写', tip:'Shift+F3英文字母大小写切换或英文首字母大写。', trap:'易混：不是字体。', ext:'扩展：大小写切换。'},
+  {t:'ppt', a:'幻灯片母版', b:'给所有幻灯片加logo、字体、页脚等', tip:'幻灯片母版给所有幻灯片加logo、字体、页脚等。', trap:'易混：普通视图只处理一页。', ext:'扩展：母版全局设置。'},
+  {t:'ppt', a:'讲义母版', b:'打印讲义，设一张纸上放几张幻灯片', tip:'讲义母版用于打印讲义，设一张纸上放几张幻灯片。', trap:'易混：备注母版打印备注。', ext:'扩展：讲义打印。'},
+  {t:'ppt', a:'备注母版', b:'备注打印，幻灯片备注区域的格式，打印备注用', tip:'备注母版用于备注打印，设置幻灯片备注区域的格式，打印备注用。', trap:'易混：讲义母版打印讲义。', ext:'扩展：备注格式。'}
+];
+
+/* ================= 逻辑思维题库 ================= */
+const LOGIC_DATA = {
+  subs:[
+    {key:'concept', name:'逻辑概念与词项关系'},
+    {key:'categorical', name:'直言命题'},
+    {key:'compound', name:'复言命题'},
+    {key:'figure', name:'图形推理'},
+    {key:'number', name:'数字推理'}
+  ],
+  questions:[
+    {sub:'concept', q:'“教师”与“学校”的关系是（ ）。', options:['全同关系','属种关系','场所关系','因果关系'], answer:2, tip:'教师在学校工作，是场所关系。', trap:'易混：不是属种关系；属种是“教师”与“人”。', ext:'扩展：词语关系常考全同、并列、包含、交叉、场所、对象、工具、因果等。'},
+    {sub:'concept', q:'“钢笔”与“文具”的关系是（ ）。', options:['全同关系','属种关系','交叉关系','对立关系'], answer:1, tip:'钢笔是文具的一种，属于属种关系（包含于）。', trap:'易混：不是交叉关系；交叉是部分重合。', ext:'扩展：属种关系可理解为“A是B的一种”。'},
+    {sub:'concept', q:'“青年”与“教师”的关系是（ ）。', options:['全同关系','属种关系','交叉关系','矛盾关系'], answer:2, tip:'有的青年是教师，有的教师是青年，二者交叉。', trap:'易混：不是属种；教师不全是青年，青年不全是教师。', ext:'扩展：交叉关系可用“有的A是B，有的A不是B”判断。'},
+    {sub:'concept', q:'“生”与“死”的关系是（ ）。', options:['矛盾关系','反对关系','交叉关系','属种关系'], answer:0, tip:'生与死非此即彼，没有第三种情况，是矛盾关系。', trap:'易混：反对关系是有第三种情况，如“黑”与“白”。', ext:'扩展：矛盾关系：A+B=全部；反对关系：A+B<全部。'},
+    {sub:'concept', q:'逻辑思维的基本规律不包括（ ）。', options:['同一律','矛盾律','排中律','能量守恒律'], answer:3, tip:'逻辑思维基本规律：同一律、矛盾律、排中律。', trap:'易混：能量守恒是物理规律。', ext:'扩展：充足理由律也是逻辑规律。'},
+    {sub:'categorical', q:'“所有教师都是热爱学生的”的矛盾命题是（ ）。', options:['所有教师都不是热爱学生的','有些教师不是热爱学生的','有些教师是热爱学生的','并非所有教师都热爱学生'], answer:1, tip:'“所有S都是P”的矛盾命题是“有些S不是P”。', trap:'易混：不是“所有S都不是P”。', ext:'扩展：矛盾关系：所有是↔有些非；所有非↔有些是。'},
+    {sub:'categorical', q:'“有些学生是团员”的矛盾命题是（ ）。', options:['所有学生都是团员','所有学生都不是团员','有些学生不是团员','并非有些学生是团员'], answer:1, tip:'“有些S是P”的矛盾命题是“所有S都不是P”。', trap:'易混：不是“有些S不是P”。', ext:'扩展：有些是↔所有非。'},
+    {sub:'categorical', q:'“所有金属都是导电的”为真，则（ ）为真。', options:['所有金属都不导电','有些金属导电','有些金属不导电','并非所有金属导电'], answer:1, tip:'所有是→有些是，可推出有些金属导电。', trap:'易混：不能推出“有些不是”。', ext:'扩展：从属关系：所有是→有些是。'},
+    {sub:'categorical', q:'“有些教师不是党员”为真，则（ ）。', options:['所有教师都不是党员','有些教师是党员','不能确定“有些教师是党员”的真假','所有教师都是党员'], answer:2, tip:'“有些非”为真，不能确定“有些是”的真假。', trap:'易混：不要误推“有些是”。', ext:'扩展：下反对关系：有些是与有些非至少一真。'},
+    {sub:'categorical', q:'直言命题“所有S都是P”的主项是（ ）。', options:['S','P','所有','是'], answer:0, tip:'主项是S，谓项是P，量项是“所有”，联项是“是”。', trap:'易混：不要混淆主项和谓项。', ext:'扩展：直言命题结构：量项+主项+联项+谓项。'},
+    {sub:'compound', q:'“只有努力学习，才能考上教师编制”中，“努力学习”是“考上编制”的（ ）。', options:['充分条件','必要条件','充要条件','无关条件'], answer:1, tip:'“只有A才B”表示A是B的必要条件，B→A。', trap:'易混：“如果A那么B”是充分条件，A→B。', ext:'扩展：只有A才B = B→A。'},
+    {sub:'compound', q:'“如果下雨，那么地面湿”为真，且地面湿了，则（ ）。', options:['一定下雨了','不一定下雨','一定没下雨','无法判断'], answer:1, tip:'A→B，肯定后件B不能推出A。', trap:'易混：肯定后件不能肯定前件；否定前件不能否定后件。', ext:'扩展：充分条件推理：肯前必肯后，否后必否前。'},
+    {sub:'compound', q:'“A或B”为真，且A为假，则（ ）。', options:['B一定为真','B一定为假','B真假不定','A一定为真'], answer:0, tip:'相容选言命题A∨B，否定一个选言支，可肯定另一个。', trap:'易混：否一推一，肯定一个不能否定另一个。', ext:'扩展：相容或：至少一真。'},
+    {sub:'compound', q:'“A且B”为假，且A为真，则（ ）。', options:['B一定为真','B一定为假','B真假不定','A一定为假'], answer:1, tip:'联言命题A∧B，只要一个假就假；A真则B必假。', trap:'易混：不是B真假不定。', ext:'扩展：联言命题：全真才真，一假即假。'},
+    {sub:'compound', q:'“并非（A且B）”等价于（ ）。', options:['非A且非B','非A或非B','A或B','非A且B'], answer:1, tip:'德摩根律：并非（A且B）=非A或非B。', trap:'易混：不是“非A且非B”。', ext:'扩展：并非（A或B）=非A且非B。'},
+    {sub:'figure', q:'图形序列：○ △ □ ○ △ ？ 下一个图形是（ ）。', options:['○','△','□','☆'], answer:2, tip:'规律为○△□循环，第6个是□。', trap:'易混：不要看成简单重复○△。', ext:'扩展：先看元素种类，再看循环周期。'},
+    {sub:'figure', q:'图形序列：□ □ ○ □ □ ○ ？ 下一个是（ ）。', options:['□','○','△','☆'], answer:0, tip:'规律为□□○循环，下一个是□。', trap:'易混：周期是3，不是2。', ext:'扩展：先找最小循环周期。'},
+    {sub:'figure', q:'图形序列：△ ○ △ ○ △ ？ 下一个是（ ）。', options:['△','○','□','☆'], answer:1, tip:'交替规律，下一个是○。', trap:'易混：不是同一种图形重复。', ext:'扩展：交替规律周期为2。'},
+    {sub:'figure', q:'图形推理中，若每个图形都有直线和曲线，优先考虑（ ）。', options:['元素种类','交点数量','对称性','封闭空间'], answer:1, tip:'直线与曲线组合常考交点数量。', trap:'易混：不是只看元素种类。', ext:'扩展：图形推理常考位置、样式、数量、属性。'},
+    {sub:'figure', q:'图形序列：◇ ◇ ◇ □ □ □ ？ 下一个是（ ）。', options:['◇','□','○','△'], answer:0, tip:'三个◇后三个□，接下来循环回◇。', trap:'易混：不是继续□。', ext:'扩展：注意循环周期为6。'},
+    {sub:'number', q:'数列：2，4，6，8，？ 下一个是（ ）。', options:['9','10','12','14'], answer:1, tip:'等差数列，公差为2，下一个是10。', trap:'易混：不是等比数列。', ext:'扩展：先看差，再看比。'},
+    {sub:'number', q:'数列：1，3，9，27，？ 下一个是（ ）。', options:['54','81','72','90'], answer:1, tip:'等比数列，公比为3，下一个是81。', trap:'易混：不是等差数列。', ext:'扩展：先看倍数关系。'},
+    {sub:'number', q:'数列：1，1，2，3，5，8，？ 下一个是（ ）。', options:['11','12','13','15'], answer:2, tip:'斐波那契数列，前两项之和等于后一项，5+8=13。', trap:'易混：不是等差。', ext:'扩展：递推数列常见。'},
+    {sub:'number', q:'数列：2，3，5，8，13，？ 下一个是（ ）。', options:['18','20','21','23'], answer:2, tip:'前两项之和等于下一项，8+13=21。', trap:'易混：不是简单差值。', ext:'扩展：递推和数列。'},
+    {sub:'number', q:'数列：1，4，9，16，？ 下一个是（ ）。', options:['20','24','25','30'], answer:2, tip:'平方数列：1²,2²,3²,4²,下一个5²=25。', trap:'易混：不是等差数列。', ext:'扩展：平方、立方数列常考。'},
+    {sub:'number', q:'数列：2，6，12，20，30，？ 下一个是（ ）。', options:['40','42','44','46'], answer:1, tip:'差为4,6,8,10，下一个差12，30+12=42。', trap:'易混：不是等差。', ext:'扩展：二级等差数列。'}
+  ]
+};
+
+/* ================= 状态 ================= */
+let mode='info';
+let score=0, combo=0, maxCombo=0, startTime=0, timerId=null;
+let topic='all';
+let pairs=[], sel=null, lock=false, usedPairsHistory=new Set();
+let logicSub='concept', logicQs=[], logicIndex=0, logicAnswered=false;
+let roundRight=0, roundWrong=0;
+
+const TOPICS=[
+  {key:'all', name:'混合'},
+  {key:'os', name:'操作系统'},
+  {key:'os_app', name:'操作系统应用'},
+  {key:'network', name:'计算机网络'},
+  {key:'security', name:'信息安全'},
+  {key:'word', name:'Word应用'},
+  {key:'excel', name:'Excel应用'},
+  {key:'ppt', name:'PPT应用'}
+];
+
+function fmt(sec){return Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')}
+function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a}
+function updateHud(){scoreEl.textContent=score;comboEl.textContent=combo;}
+function startTimer(){clearInterval(timerId);startTime=Date.now();timerId=setInterval(()=>{timeEl.textContent=fmt(Math.floor((Date.now()-startTime)/1000))},500);timeEl.textContent='0:00';}
+
+themeBtn.addEventListener('click',()=>{
+  if(document.body.classList.contains('light-mode')){document.body.classList.remove('light-mode');document.body.classList.add('dark-mode');themeBtn.textContent='☀️ 日间';}
+  else{document.body.classList.remove('dark-mode');document.body.classList.add('light-mode');themeBtn.textContent='🌙 夜间';}
+});
+let fs=16;fontPlus.addEventListener('click',()=>{if(fs<24){fs+=2;document.documentElement.style.setProperty('--font-size-base',fs+'px');}});
+fontMinus.addEventListener('click',()=>{if(fs>12){fs-=2;document.documentElement.style.setProperty('--font-size-base',fs+'px');}});
+
+function buildMainTabs(){
+  tabsEl.innerHTML='';
+  const mainTabs=[{key:'info',name:'信息处理（配对）'},{key:'logic',name:'逻辑思维（闯关）'}];
+  mainTabs.forEach(t=>{
+    const b=document.createElement('button');
+    b.className='tab'+(mode===t.key?' on':'');
+    b.textContent=t.name;
+    b.onclick=()=>{mode=t.key;score=0;combo=0;maxCombo=0;updateHud();startTimer();buildMainTabs();renderMode();};
+    tabsEl.appendChild(b);
+  });
+}
+
+function renderMode(){
+  if(mode==='info')renderInfoPair();
+  else renderLogicQuiz();
+}
+
+/* ================= 信息处理：配对模式 ================= */
+function buildInfoSubTabs(){
+  return `<div class="sub-tabs">${TOPICS.map(t=>`<button class="sub-tab ${t.key===topic?'on':''}" data-topic="${t.key}">${t.name}</button>`).join('')}</div>`;
+}
+function bindInfoSubTabs(){
+  document.querySelectorAll('.sub-tab').forEach(b=>{
+    b.onclick=()=>{topic=b.dataset.topic;startInfoRound();};
+  });
+}
+function getInfoPool(){
+  return topic==='all'?INFO_DATA:INFO_DATA.filter(d=>d.t===topic);
+}
+function pickPairs(){
+  const pool=getInfoPool();
+  const COUNT=6;
+  let unused=pool.filter(d=>!usedPairsHistory.has(d.a));
+  let used=pool.filter(d=>usedPairsHistory.has(d.a));
+  let source=unused.length>=COUNT?unused:[...unused,...shuffle(used)];
+  const shuffled=shuffle(source.slice()),out=[],usedA=new Set(),usedB=new Set();
+  for(const d of shuffled){
+    if(out.length>=COUNT)break;
+    if(usedA.has(d.a)||usedB.has(d.b))continue;
+    usedA.add(d.a);usedB.add(d.b);
+    out.push({id:'p'+out.length,a:d.a,b:d.b,tip:d.tip,trap:d.trap||'',ext:d.ext||'',matched:false});
+    usedPairsHistory.add(d.a);
+  }
+  return out;
+}
+function startInfoRound(){
+  score=0;combo=0;maxCombo=0;roundRight=0;roundWrong=0;updateHud();startTimer();
+  reviewOverlay.classList.add('hide');
+  renderInfoPair(true);
+}
+function renderInfoPair(reshuffle=false){
+  if(reshuffle||pairs.length===0){pairs=pickPairs();sel=null;lock=false;}
+  const L=shuffle(pairs.map(p=>({id:p.id,text:p.a}))),R=shuffle(pairs.map(p=>({id:p.id,text:p.b})));
+  for(let i=0;i<R.length;i++){if(R[i].id===L[i].id){const j=(i+1)%R.length;[R[i],R[j]]=[R[j],R[i]];}}
+  stage.innerHTML=`
+    <div class="panel">
+      ${buildInfoSubTabs()}
+      <div class="progress">信息处理 · 点击左右卡片配对</div>
+      <div class="board" id="board">
+        <div class="col" id="colLeft"></div>
+        <svg class="lines" id="lines" xmlns="http://www.w3.org/2000/svg"></svg>
+        <div class="col" id="colRight"></div>
+      </div>
+      <div class="toast" id="toast">点击左右卡片配对。</div>
+    </div>
+  `;
+  bindInfoSubTabs();
+  const leftMap={},rightMap={};
+  L.forEach(it=>{const el=makeCard(it.text,'left',it.id);$('colLeft').appendChild(el);leftMap[it.id]=el;});
+  R.forEach(it=>{const el=makeCard(it.text,'right',it.id);$('colRight').appendChild(el);rightMap[it.id]=el;});
+  pairs.forEach(p=>{p.leftEl=leftMap[p.id];p.rightEl=rightMap[p.id];});
+  window.addEventListener('resize',()=>pairs.forEach(updateLine));
+}
+function makeCard(text,side,id){
+  const el=document.createElement('div');el.className='card';el.textContent=text;el.dataset.id=id;el.dataset.side=side;
+  el.onclick=()=>onCardClick(side,id,el);return el;
+}
+function onCardClick(side,id,el){
+  if(lock)return;
+  const pair=pairs.find(p=>p.id===id);if(!pair||pair.matched)return;
+  if(sel&&sel.side===side){
+    if(sel.id===id){el.classList.remove('sel');sel=null;}
+    else{sel.el.classList.remove('sel');sel={side,id,el};el.classList.add('sel');}
+    return;
+  }
+  if(!sel){sel={side,id,el};el.classList.add('sel');return;}
+  const a=sel,b={side,id,el};a.el.classList.remove('sel');sel=null;
+  const leftObj=a.side==='left'?a:b,rightObj=a.side==='right'?a:b;
+  if(leftObj.id===rightObj.id){
+    const p=pairs.find(x=>x.id===leftObj.id);p.matched=true;leftObj.el.classList.add('matched');rightObj.el.classList.add('matched');
+    roundRight++;combo++;maxCombo=Math.max(maxCombo,combo);score+=10+combo*2;updateHud();drawLine(p);
+    const t=$('toast');let msg='✅ '+p.a+' → '+p.b+'。'+p.tip;if(p.trap)msg+='　⚠️ '+p.trap;if(p.ext)msg+='　🔍 '+p.ext;
+    t.textContent=msg;t.className='toast ok';
+    if(pairs.every(x=>x.matched))setTimeout(()=>finishInfoRound(),400);
+  }else{
+    lock=true;leftObj.el.classList.add('wrong');rightObj.el.classList.add('wrong');roundWrong++;combo=0;score=Math.max(0,score-3);updateHud();
+    const t=$('toast');t.textContent='❌ 配对错误，注意区分。';t.className='toast bad';
+    setTimeout(()=>{leftObj.el.classList.remove('wrong');rightObj.el.classList.remove('wrong');lock=false;},420);
+  }
+}
+const NS='http://www.w3.org/2000/svg';
+function drawLine(pair){
+  const svg=$('lines');if(!svg)return;
+  const path=document.createElementNS(NS,'path');path.setAttribute('fill','none');path.setAttribute('stroke','var(--pink-main)');path.setAttribute('stroke-width','2.5');path.setAttribute('stroke-linecap','round');
+  svg.appendChild(path);pair.lineEl=path;updateLine(pair);
+}
+function updateLine(pair){
+  if(!pair.lineEl||!pair.leftEl||!pair.rightEl)return;
+  const board=$('board');if(!board)return;
+  const b=board.getBoundingClientRect(),l=pair.leftEl.getBoundingClientRect(),r=pair.rightEl.getBoundingClientRect();
+  const x1=l.right-b.left,y1=l.top+l.height/2-b.top,x2=r.left-b.left,y2=r.top+r.height/2-b.top;
+  const dx=Math.max(16,(x2-x1)*0.4);
+  pair.lineEl.setAttribute('d',`M${x1},${y1} C${x1+dx},${y1} ${x2-dx},${y2} ${x2},${y2}`);
+}
+function finishInfoRound(){
+  clearInterval(timerId);
+  const secs=Math.floor((Date.now()-startTime)/1000);
+  const attempts=roundRight+roundWrong;
+  const acc=attempts?Math.round(roundRight/attempts*100):100;
+  kpisEl.innerHTML=`<div class="kpi"><b>${fmt(secs)}</b><span>用时</span></div><div class="kpi"><b>${acc}%</b><span>正确率</span></div><div class="kpi"><b>${maxCombo}</b><span>最高连击</span></div><div class="kpi"><b>${score}</b><span>总分</span></div>`;
+  reviewEl.innerHTML=pairs.map(p=>`
+    <li class="review-item">
+      <b>${p.a} → ${p.b}</b>
+      <small>${p.tip}</small>
+      ${p.trap?`<em class="trap">⚠️ ${p.trap}</em>`:''}
+      ${p.ext?`<div class="ext">🔍 ${p.ext}</div>`:''}
+    </li>
+  `).join('');
+  reviewOverlay.classList.remove('hide');
+}
+
+/* ================= 逻辑思维：闯关模式 ================= */
+function buildLogicSubTabs(){
+  return `<div class="sub-tabs">${LOGIC_DATA.subs.map(s=>`<button class="sub-tab ${s.key===logicSub?'on':''}" data-sub="${s.key}">${s.name}</button>`).join('')}</div>`;
+}
+function bindLogicSubTabs(){
+  document.querySelectorAll('.sub-tab').forEach(b=>{b.onclick=()=>{logicSub=b.dataset.sub;startLogicRound();};});
+}
+function getLogicPool(){
+  return LOGIC_DATA.questions.filter(q=>q.sub===logicSub);
+}
+function startLogicRound(){
+  score=0;combo=0;maxCombo=0;roundRight=0;roundWrong=0;updateHud();startTimer();
+  logicQs=shuffle(getLogicPool());logicIndex=0;logicAnswered=false;renderLogicQuiz(true);
+}
+function renderLogicQuiz(reshuffle=false){
+  if(reshuffle||logicQs.length===0)logicQs=shuffle(getLogicPool());
+  if(logicIndex>=logicQs.length){
+    stage.innerHTML=`<div class="panel">${buildLogicSubTabs()}<div class="progress">本轮完成 🎉</div><div class="question"><span class="stem">得分：${score}</span></div><div class="bottom-actions"><button class="btn primary" id="againBtn">再来一轮</button></div></div>`;
+    bindLogicSubTabs();$('againBtn').onclick=()=>startLogicRound();return;
+  }
+  const q=logicQs[logicIndex];logicAnswered=false;
+  const subName=LOGIC_DATA.subs.find(s=>s.key===q.sub)?.name||'';
+  stage.innerHTML=`
+    <div class="panel">
+      ${buildLogicSubTabs()}
+      <div class="progress">逻辑思维 · ${subName}（${logicIndex+1}/${logicQs.length}）</div>
+      <div class="question"><span class="stem">${q.q}</span></div>
+      <div class="options" id="options"></div>
+      <div class="explain" id="explain"></div>
+      <div class="bottom-actions"><button class="btn primary" id="nextBtnLogic">下一题 →</button></div>
+    </div>
+  `;
+  bindLogicSubTabs();
+  const opts=$('options');
+  q.options.forEach((text,i)=>{
+    const b=document.createElement('button');b.className='opt';b.textContent=text;
+    b.onclick=()=>{
+      if(logicAnswered)return;logicAnswered=true;
+      document.querySelectorAll('#options .opt').forEach(x=>x.disabled=true);
+      const ok=i===q.answer;
+      b.classList.add(ok?'correct':'wrong');
+      if(!ok)document.querySelectorAll('#options .opt')[q.answer].classList.add('correct');
+      if(ok){roundRight++;score+=10+combo*2;combo++;maxCombo=Math.max(maxCombo,combo);}else{roundWrong++;combo=0;}
+      updateHud();
+      const ex=$('explain');
+      ex.innerHTML=`<span class="tag ${ok?'ok':'bad'}">${ok?'✅ 回答正确':'❌ 回答错误'}</span>
+        <div><b>正确答案：</b>${q.options[q.answer]}</div>
+        <div style="margin-top:6px;"><b>核心考点：</b>${q.tip}</div>
+        ${q.trap?`<div class="trap"><b>⚠️ 易混辨析：</b>${q.trap}</div>`:''}
+        ${q.ext?`<div class="ext"><b>🔍 解题技巧/扩展：</b>${q.ext}</div>`:''}`;
+      ex.classList.add('show');
+    };
+    opts.appendChild(b);
+  });
+  $('nextBtnLogic').onclick=()=>{logicIndex++;renderLogicQuiz();};
+}
+
+restartBtn.addEventListener('click',()=>{
+  if(mode==='info'){usedPairsHistory.clear();startInfoRound();}
+  else startLogicRound();
+});
+
+nextBtn.addEventListener('click',()=>{reviewOverlay.classList.add('hide');startInfoRound();});
+homeBtn.addEventListener('click',()=>{reviewOverlay.classList.add('hide');usedPairsHistory.clear();score=0;combo=0;maxCombo=0;updateHud();startInfoRound();});
+
+/* ================= 知识大纲（详细归纳，覆盖笔记） ================= */
+const LIB_GROUPS=[
+  {id:'g1',title:'一、计算机基础 · 操作系统',keys:['os'],name:'基本功能/常见系统/任务管理'},
+  {id:'g2',title:'二、操作系统基本应用',keys:['os_app'],name:'快捷键/剪贴板/回收站/命名规则'},
+  {id:'g3',title:'三、计算机网络',keys:['network'],name:'功能/发展/分类/IP/协议'},
+  {id:'g4',title:'四、信息安全',keys:['security'],name:'三要素/病毒/防火墙/加密/鉴别'},
+  {id:'g5',title:'五、Word应用',keys:['word'],name:'窗口/选项卡/视图/排版/表格/快捷键'},
+  {id:'g6',title:'六、Excel应用',keys:['excel'],name:'工作簿/数据类型/引用/函数/错误代码/筛选'},
+  {id:'g7',title:'七、PPT应用',keys:['ppt'],name:'视图/母版/占位符/动画/放映/扩展名'},
+  {id:'g8',title:'八、逻辑思维 · 概念与词项',keys:['concept'],name:'逻辑规律/词语关系'},
+  {id:'g9',title:'九、逻辑思维 · 直言命题',keys:['categorical'],name:'矛盾/从属/下反对'},
+  {id:'g10',title:'十、逻辑思维 · 复言命题',keys:['compound'],name:'充分必要/联言选言/德摩根'},
+  {id:'g11',title:'十一、逻辑思维 · 图形与数字推理',keys:['figure','number'],name:'图形规律/数列'}
+];
+function getAllLibItems(key){
+  if(['os','os_app','network','security','word','excel','ppt'].includes(key))return INFO_DATA.filter(d=>d.t===key);
+  return LOGIC_DATA.questions.filter(q=>q.sub===key).map(q=>({a:q.q,b:q.options[q.answer],tip:q.tip,trap:q.trap,ext:q.ext}));
+}
+function renderLibrary(filterText=''){
+  const f=filterText.toLowerCase();
+  let html='',has=false;
+  LIB_GROUPS.forEach(g=>{
+    let inner='';
+    g.keys.forEach(k=>{
+      const items=getAllLibItems(k).filter(it=>
+        (it.a+it.b+it.tip+(it.trap||'')+(it.ext||'')).toLowerCase().includes(f)
+      );
+      if(!items.length)return;has=true;
+      inner+=`<button class="lib-h2-btn" onclick="toggleLib('${g.id}_${k}',this)"><span>${g.name}</span><span class="arrow">▼</span></button>
+      <div class="lib-content-wrapper ${filterText?'show':''}" id="${g.id}_${k}" style="padding-left:10px;">`;
+      items.forEach((it,i)=>{
+        const kid=`${g.id}_${k}_${i}`;
+        inner+=`<div class="kb-card">
+          <div class="kb-summary" onclick="toggleKb('${kid}',this)"><span><b>${it.a}</b> → ${it.b}</span><span class="arrow">▼</span></div>
+          <div class="kb-detail ${filterText?'show':''}" id="${kid}">
+            <div><b>核心考点：</b>${it.tip}</div>
+            ${it.trap?`<div class="detail-trap"><b>⚠️ 易混辨析：</b>${it.trap}</div>`:''}
+            ${it.ext?`<div class="detail-ext"><b>🔍 深度扩展：</b>${it.ext}</div>`:''}
+          </div>
+        </div>`;
+      });
+      inner+='</div>';
+    });
+    if(inner)html+=`<div style="margin-bottom:12px;"><button class="lib-h1-btn ${filterText?'active':''}" onclick="toggleLib('${g.id}',this)"><span>${g.title}</span><span class="arrow">▼</span></button><div class="lib-content-wrapper ${filterText?'show':''}" id="${g.id}">${inner}</div></div>`;
+  });
+  libContent.innerHTML=has?html:`<div class="no-result">没有找到匹配的知识点</div>`;
+}
+window.toggleLib=function(id,btn){const el=document.getElementById(id);if(!el)return;el.classList.toggle('show');btn.classList.toggle('active');};
+window.toggleKb=function(id,summaryEl){const el=document.getElementById(id);const arrow=summaryEl.querySelector('.arrow');if(!el)return;el.classList.toggle('show');if(arrow)arrow.style.transform=el.classList.contains('show')?'rotate(180deg)':'rotate(0deg)';};
+searchInput.addEventListener('input',e=>renderLibrary(e.target.value.trim()));
+libBtn.addEventListener('click',()=>{renderLibrary();libOverlay.classList.remove('hide');});
+libClose.addEventListener('click',()=>libOverlay.classList.add('hide'));
+
+/* 初始化 */
+buildMainTabs();
+startTimer();
+renderMode();
+</script>
+</body>
+</html>
